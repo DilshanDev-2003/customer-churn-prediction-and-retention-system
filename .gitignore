@@ -1,0 +1,22 @@
+# .gitignore  (NEW FILE)
+# Secrets and local settings
+.env
+# Data and run outputs: large, private or reproducible (recorded by hash, not committed)
+data/
+artifacts/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# Notebooks, editors, OS
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store

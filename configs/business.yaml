@@ -1,0 +1,17 @@
+# configs/business.yaml  (EDIT of your existing file)
+# Every number is an ASSUMPTION until a pilot measures it.
+customer_value:
+  gross_margin: 0.50        # profit share of each billed unit
+  horizon_months: 6         # credit profit only for the 6 discounted months;
+                            # the customer may leave when the discount ends
+offer:
+  discount_pct: 0.08        # lowered from 0.10 to cut cost; save_rate below assumes THIS discount
+  discount_months: 6
+  contact_cost: 3.0         # agent cost per contact
+  save_rate: 0.30           # s for THIS offer: a scenario, not a fact
+  save_rate_scenarios: [0.20, 0.30, 0.50]   # straddle break-even (about 0.175 for a 65 plan)
+capacity:
+  max_contact_fraction: 0.10  # contact at most the top 10% per campaign
+risk_tiers:                 # labels for humans, not for decisions
+  high: 0.50
+  medium: 0.25

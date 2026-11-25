@@ -1,0 +1,41 @@
+# configs/base.yaml
+# Settings about the source data file.
+#
+# column_names: the name in the raw file -> the name we use in all our code.
+# We rename once, when the file is loaded. After that, raw names are never used.
+# Keep the quotes around the raw names (they contain spaces).
+
+column_names:
+  "CustomerID": customer_id
+  "Count": count
+  "Country": country
+  "State": state
+  "City": city
+  "Zip Code": zip_code
+  "Lat Long": lat_long
+  "Latitude": latitude
+  "Longitude": longitude
+  "Gender": gender
+  "Senior Citizen": senior_citizen
+  "Partner": partner
+  "Dependents": dependents
+  "Tenure Months": tenure_months
+  "Phone Service": phone_service
+  "Multiple Lines": multiple_lines
+  "Internet Service": internet_service
+  "Online Security": online_security
+  "Online Backup": online_backup
+  "Device Protection": device_protection
+  "Tech Support": tech_support
+  "Streaming TV": streaming_tv
+  "Streaming Movies": streaming_movies
+  "Contract": contract
+  "Paperless Billing": paperless_billing
+  "Payment Method": payment_method
+  "Monthly Charges": monthly_charges
+  "Total Charges": total_charges
+  "Churn Label": churn_label
+  "Churn Value": churn_value
+  "Churn Score": churn_score
+  "CLTV": cltv
+  "Churn Reason": churn_reason

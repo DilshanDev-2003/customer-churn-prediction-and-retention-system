@@ -1,0 +1,49 @@
+# pyproject.toml  (NEW FILE)
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "churn-retention"
+# Package version. Do not confuse it with schema_version in configs/features.yaml.
+version = "0.1.0"
+description = "Customer churn prediction and retention decision system"
+requires-python = ">=3.11"
+# Only what Phases 2-3 need. Each later phase adds its own (fastapi, xgboost, ...).
+dependencies = [
+  "pandas",
+  "numpy",
+  "pyyaml",
+  "pydantic>=2",
+  "pydantic-settings>=2",
+  "pandera",
+  "scikit-learn",
+  "joblib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "mypy", "types-PyYAML"]
+
+# src layout: the package lives in src/, so tests import the INSTALLED package, like production.
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# importlib mode: same-named test files in unit/ and integration/ cannot collide.
+addopts = "-ra --strict-markers --import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+# Notebooks are for exploring. Do not check them.
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+# E/F: errors, B: likely bugs, I: import order, UP: modern syntax
+select = ["E", "F", "B", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+# Strict on new code: loosening later is easier than tightening.
+disallow_untyped_defs = true
+check_untyped_defs = true

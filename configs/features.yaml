@@ -1,0 +1,90 @@
+# configs/features.yaml
+# Which role each column plays. One column has exactly one role.
+# Roles: target, identifier, numerical_features, categorical_features,
+#        audit_only, dropped_columns.
+# audit_slices is NOT a role. It lists columns used to split the evaluation metrics.
+
+schema_version: "0.2.0"  # the only place where the schema version is written
+dataset: "IBM Telco Customer Churn"
+
+target:
+  name: churn_label
+  type: binary
+  mapping:  # keep the quotes: without them YAML turns Yes and No into True and False
+    "Yes": 1
+    "No": 0
+
+identifier:
+  - customer_id
+
+numerical_features:
+  - tenure_months
+  - monthly_charges
+  - total_charges
+
+categorical_features:
+  - partner  # family status: a model input, but also audited (see audit_slices)
+  - dependents  # family status: a model input, but also audited (see audit_slices)
+  - phone_service
+  - multiple_lines
+  - internet_service
+  - online_security
+  - online_backup
+  - device_protection
+  - tech_support
+  - streaming_tv
+  - streaming_movies
+  - contract
+  - paperless_billing
+  - payment_method
+
+audit_only:
+  - name: gender
+    reason: "Protected attribute with no business use. Not a model input. Kept only to check fairness."
+  - name: senior_citizen
+    reason: "Age proxy. Using age in offers needs a policy decision, so it is not a model input in v1."
+
+audit_slices:
+  - gender
+  - senior_citizen
+  - partner
+  - dependents
+
+dropped_columns:
+  - name: count
+    category: constant
+    reason: "Always 1 in every row, so it carries no information."
+  - name: country
+    category: constant
+    reason: "Always 'United States' in every row, so it carries no information."
+  - name: state
+    category: constant
+    reason: "Always 'California' in every row, so it carries no information."
+  - name: city
+    category: location
+    reason: "Location is dropped for data minimisation and proxy risk. It has 1,129 distinct values, so it also overfits easily."
+  - name: zip_code
+    category: location
+    reason: "Location is dropped for data minimisation and proxy risk. It has 1,652 distinct values."
+  - name: lat_long
+    category: location
+    reason: "Same information as latitude and longitude. Location is dropped for data minimisation."
+  - name: latitude
+    category: location
+    reason: "Precise location is personal data we do not need. Dropped for data minimisation."
+  - name: longitude
+    category: location
+    reason: "Precise location is personal data we do not need. Dropped for data minimisation."
+  - name: churn_value
+    category: target_copy
+    reason: "Exact 0/1 copy of churn_label. We checked: it is equal on every row."
+  - name: churn_score
+    category: leakage
+    reason: "Vendor model output. Alone it reaches AUC 0.94, so it is almost a copy of the label."
+  - name: cltv
+    category: suspect
+    reason: "Vendor value with an unknown source. Alone it reaches AUC 0.42 (0.58 the other way), a weak signal and not a proven leak. We drop it in v1 because we cannot show where it comes from."
+    flip_trigger: "The vendor documents that it is built only from facts known before the snapshot date T."
+  - name: churn_reason
+    category: leakage
+    reason: "Filled only after a customer churns. It is empty for every non-churner, so it leaks the label."
