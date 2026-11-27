@@ -12,6 +12,7 @@ requires-python = ">=3.11"
 # Only what Phases 2-3 need. Each later phase adds its own (fastapi, xgboost, ...).
 dependencies = [
   "pandas",
+  "openpyxl",
   "numpy",
   "pyyaml",
   "pydantic>=2",

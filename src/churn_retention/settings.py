@@ -92,11 +92,35 @@ class StrictModel(BaseModel):
 # --- configs/base.yaml ------------------------------------------------------
 
 
+class DataConfig(StrictModel):
+    raw_file: Path
+
+    @field_validator("raw_file")
+    @classmethod
+    def anchor_raw_file(cls, value: Path) -> Path:
+        """A relative path is read from the project root."""
+        return value if value.is_absolute() else PROJECT_ROOT / value
+
+
+class IngestionConfig(StrictModel):
+    min_rows: int = Field(gt=0)
+    churn_rate_min: float = Field(gt=0, lt=1)
+    churn_rate_max: float = Field(gt=0, lt=1)
+
+    @model_validator(mode="after")
+    def min_must_be_below_max(self) -> Self:
+        if self.churn_rate_min >= self.churn_rate_max:
+            raise ValueError("churn_rate_min must be below churn_rate_max")
+        return self
+
+
 class BaseConfig(StrictModel):
     """configs/base.yaml"""
 
     # name in the raw file -> canonical name used everywhere else
     column_names: dict[str, ColumnName]
+    data: DataConfig
+    ingestion: IngestionConfig
 
     @field_validator("column_names")
     @classmethod

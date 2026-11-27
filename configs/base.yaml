@@ -39,3 +39,11 @@ column_names:
   "Churn Score": churn_score
   "CLTV": cltv
   "Churn Reason": churn_reason
+
+data:
+  raw_file: notebooks/Telco_customer_churn.xlsx
+
+ingestion:
+  min_rows: 100
+  churn_rate_min: 0.10
+  churn_rate_max: 0.50    

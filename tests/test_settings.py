@@ -345,3 +345,101 @@ def test_get_settings_is_cached(monkeypatch, repo_config_dir):
     monkeypatch.setenv("CHURN_CONFIG_DIR", str(repo_config_dir))
 
     assert get_settings() is get_settings()
+
+
+# -------------------------------------
+# base.yaml: data and ingestion section
+# -------------------------------------
+
+
+def test_realtive_raw_file_is_read_from_the_project_root(tmp_config_dir, edit_yaml):
+    def set_realtive_path(data: dict[str, Any]) -> None:
+        data["data"]["raw_file"] = "data/raw/example.xlsx"
+
+        edit_yaml(tmp_config_dir / BASE, set_realtive_path)
+
+        settings = load_settings(tmp_config_dir)
+
+        assert settings.base.data.raw_file == PROJECT_ROOT / "data" / "raw" / "example.xlsx"
+
+
+def test_absolute_raw_file_is_kept(tmp_config_dir, edit_yaml, tmp_path):
+    absolute_path = tmp_path / "my_data.xlsx"
+
+    def set_absolute_path(data: dict[str, Any]) -> None:
+        data["data"]["raw_file"] = str(absolute_path)
+
+    edit_yaml(tmp_config_dir / BASE, set_absolute_path)
+
+    settings = load_settings(tmp_config_dir)
+
+    assert settings.base.data.raw_file == absolute_path
+
+
+@pytest.mark.parametrize("section", ["data", "ingestion"])
+def test_missing_section_is_rejected(section, tmp_config_dir, edit_yaml):
+    def remove_section(data: dict[str, Any]) -> None:
+        del data[section]
+
+    edit_yaml(tmp_config_dir / BASE, remove_section)
+
+    error = load_and_expect_error(tmp_config_dir)
+
+    assert f"base.{section}" in locations(error)
+
+
+@pytest.mark.parametrize("value", [0, -5])
+def test_min_rows_must_be_positive(value, tmp_config_dir, edit_yaml):
+    def set_min_rows(data: dict[str, Any]) -> None:
+        data["ingestion"]["min_rows"] = value
+
+    edit_yaml(tmp_config_dir / BASE, set_min_rows)
+
+    error = load_and_expect_error(tmp_config_dir)
+
+    assert "base.ingestion.min_rows" in locations(error)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("churn_rate_min", 0),
+        ("churn_rate_min", -0.1),
+        ("churn_rate_max", 1),
+        ("churn_rate_max", 1.5),
+    ],
+)
+def test_churn_rate_limit_must_be_between_zero_and_one(field, value, tmp_config_dir, edit_yaml):
+    def set_limit(data: dict[str, Any]) -> None:
+        data["ingestion"][field] = value
+
+    edit_yaml(tmp_config_dir / BASE, set_limit)
+
+    error = load_and_expect_error(tmp_config_dir)
+
+    assert f"base.ingestion.{field}" in locations(error)
+
+
+@pytest.mark.parametrize(("low", "high"), [(0.6, 0.4), (0.5, 0.5)])
+def test_churn_rate_min_must_be_below_max(low, high, tmp_config_dir, edit_yaml):
+    def set_limits(data: dict[str, Any]) -> None:
+        data["ingestion"]["churn_rate_min"] = low
+        data["ingestion"]["churn_rate_max"] = high
+
+    edit_yaml(tmp_config_dir / BASE, set_limits)
+
+    error = load_and_expect_error(tmp_config_dir)
+
+    assert "base.ingestion" in locations(error)
+    assert "churn_rate_min must be below churn_rate_max" in str(error)
+
+
+def test_min_rows_1_is_accepted(tmp_config_dir, edit_yaml):
+    def set_min_rows(data: dict[str, Any]) -> None:
+        data["ingestion"]["min_rows"] = 1
+
+    edit_yaml(tmp_config_dir / BASE, set_min_rows)
+
+    settings = load_settings(tmp_config_dir)
+
+    assert settings.base.ingestion.min_rows == 1
